@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Element_gas_kg</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            /* === НАСТРОЙКИ ЦВЕТА === */
+            --neon-pink: #ff33ff;   /* Яркий розовый неон для акцентов */
+            --text-main: #ffffff;   /* Белый текст */
+            --text-sec: #ffccff;    /* Светло-розовый дополнительный текст */
+            --input-bg: #2a0a35;    /* Фон для полей ввода (на фиолетовом фоне) */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            margin: 0; padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+            color: var(--text-main);
+            
+            /* ФОН - ГЛУБОКИЙ ФИОЛЕТОВЫЙ (АНИМИРОВАННЫЙ) */
+            background: linear-gradient(-45deg, #1a0033, #330066, #4a0080, #220044);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        h2 {
+            text-align: center; margin-bottom: 25px; text-transform: uppercase;
+            letter-spacing: 2px; color: #fff;
+            text-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        /* === РОЗОВЫЕ КВАДРАТИКИ (КАРТОЧКИ) === */
+        .product-card {
+            /* Розовый градиент для самой карточки */
+            background: linear-gradient(135deg, #d100d1, #a300a3);
+            border: 2px solid #ff66ff; /* Светло-розовая рамка */
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 18px;
+            /* Мощное розовое свечение */
+            box-shadow: 0 5px 25px rgba(255, 0, 255, 0.4); 
+            transition: transform 0.2s;
+        }
+        
+        .product-header { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
+        /* Текст заголовка внутри розовой карты */
+        .product-title { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        
+        /* Информация в углу */
+        .product-info { 
+            color: #ffccff; /* Светло-розовый */
+            font-size: 13px; font-weight: 700; letter-spacing: 0.5px; 
+            text-align: right; max-width: 50%;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        
+        /* Кнопки выбора внутри карточки (делаем темнее для контраста с розовым фоном) */
+        .price-option {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0, 0, 0, 0.3); /* Полупрозрачный черный */
+            padding: 12px; border-radius: 12px;
+            margin-bottom: 8px; cursor: pointer; 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: 0.3s;
+        }
+        
+        .price-option.selected {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.25); /* Светлее при выборе */
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+        
+        .price-text { font-weight: 700; color: #fff; }
+        .option-label { font-size: 13px; color: #ffccff; }
+
+        /* Счетчики */
+        .counter-controls {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(0, 0, 0, 0.2); border: 2px solid #fff;
+            border-radius: 10px; padding: 4px 8px;
+        }
+        .ctrl-btn { 
+            background: transparent; border: none; 
+            color: #fff; font-size: 22px; font-weight: bold;
+            width: 30px; cursor: pointer; padding: 0;
+        }
+        .count-val { font-weight: bold; color: #fff; min-width: 20px; text-align: center;}
+        .hidden { display: none !important; }
+
+        /* === ЭКРАН ОФОРМЛЕНИЯ (НА ФИОЛЕТОВОМ ФОНЕ) === */
+        #order-screen { display: none; }
+        
+        /* Поля ввода на фиолетовом фоне */
+        input, select {
+            width: 100%; box-sizing: border-box; 
+            background: var(--input-bg); /* Темно-фиолетовый фон полей */
+            border: 2px solid #5a007a; 
+            color: white; 
+            padding: 14px; border-radius: 12px;
+            margin-bottom: 15px; font-size: 16px; outline: none; transition: 0.3s;
+        }
+        input:focus, select:focus { 
+            border-color: var(--neon-pink); 
+            box-shadow: 0 0 15px rgba(255, 51, 255, 0.5);
+        }
+        
+        label { color: var(--text-sec); font-size: 13px; margin-bottom: 6px; display: block; margin-left: 4px;}
+        .back-link { 
+            color: var(--neon-pink); text-decoration: none; 
+            font-size: 16px; display: inline-flex; align-items: center; 
+            margin-bottom: 20px; font-weight: bold; text-shadow: 0 0 10px var(--neon-pink);
+        }
+
+        .radio-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .radio-label {
+            flex: 1; text-align: center; background: var(--input-bg);
+            padding: 12px; border-radius: 12px; border: 2px solid #5a007a; 
+            cursor: pointer; transition: 0.3s; color: var(--text-sec);
+        }
+        input[type="radio"] { display: none; }
+        
+        input[type="radio"]:checked + .radio-label {
+            background: var(--neon-pink); border-color: var(--neon-pink); 
+            color: #fff; font-weight: 900;
+            box-shadow: 0 0 25px rgba(255, 51, 255, 0.7);
+        }
+
+        /* ГЛАВНАЯ КНОПКА */
+        .main-btn {
+            width: calc(100% - 32px); padding: 18px;
+            background: linear-gradient(to right, #ff00cc, #ff33ff); /* Розовый градиент */
+            color: #fff;
+            border: none; border-radius: 16px;
+            font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+            position: fixed; bottom: 20px; left: 16px;
+            box-shadow: 0 5px 30px rgba(255, 0, 204, 0.6);
+            z-index: 100; transition: transform 0.1s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .main-btn:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+
+<div id="catalog-screen">
+    <h2>Element_gas_kg</h2>
+    <div id="products-container"></div>
+    <div style="height: 100px;"></div>
+</div>
+
+<div id="order-screen">
+    <a href="#" class="back-link" onclick="showCatalog()">⬅️ Назад в каталог</a>
+    
+    <label>Город доставки:</label>
+    <select id="city">
+        <option value="Бишкек">Бишкек</option>
+        <option value="Ош">Ош</option>
+        <option value="Манас">Манас</option>
+    </select>
+
+    <label>Адрес (Улица, дом):</label>
+    <input type="text" id="address" placeholder="Например: ул. Токтогула, 125">
+
+    <label>Квартира / Этаж:</label>
+    <input type="text" id="kv" placeholder="Кв 15, этаж 3">
+
+    <label>Телефон:</label>
+    <input type="tel" id="phone" placeholder="0555 123 456">
+
+    <label>Срочность:</label>
+    <div class="radio-group">
+        <label style="flex:1">
+            <input type="radio" name="urgency" value="Срочно!" checked>
+            <div class="radio-label">🔥 СРОЧНО</div>
+        </label>
+        <label style="flex:1">
+            <input type="radio" name="urgency" value="Подожду">
+            <div class="radio-label">🐢 Подожду</div>
+        </label>
+    </div>
+
+    <label>Оплата:</label>
+    <div class="radio-group">
+        <label style="flex:1">
+            <input type="radio" name="payment" value="Наличные" checked>
+            <div class="radio-label">💵 Наличные</div>
+        </label>
+        <label style="flex:1">
+            <input type="radio" name="payment" value="Перевод">
+            <div class="radio-label">💳 Перевод</div>
+        </label>
+    </div>
+
+    <div style="height: 100px;"></div>
+</div>
+
+<button id="main-button" class="main-btn hidden" onclick="handleMainButton()">Оформить заказ</button>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    // Цвет шапки под новый фиолетовый фон
+    tg.setHeaderColor('#1a0033'); 
+    tg.setBackgroundColor('#1a0033');
+
+    function formatPrice(price) {
+        return price.toLocaleString('ru-RU');
+    }
+
+    const products = [
+        { id: 1, name: "10 л", info: "200-220 маленьких шаров", priceFull: 18500, priceSwap: 15500 },
+        { id: 2, name: "5 л", info: "120-130 маленьких шаров", priceFull: 15000, priceSwap: 12000 },
+        { id: 3, name: "4 л", info: "90-100 маленьких шаров", priceFull: 13000, priceSwap: 10000 },
+        { id: 4, name: "3.5 л", info: "20-25 маленьких шаров", priceFull: 7300, priceSwap: 4300 },
+        { id: 5, name: "2 л", info: "40-45 маленьких шаров", priceFull: 9000, priceSwap: 6000 },
+        { id: 6, name: "1 л", info: "20-25 маленьких шаров", priceFull: 7500, priceSwap: 4500 }
+    ];
+
+    let cart = {};
+    let currentScreen = 'catalog';
+    const container = document.getElementById('products-container');
+
+    products.forEach(p => {
+        const el = document.createElement('div');
+        el.className = 'product-card';
+        el.innerHTML = `
+            <div class="product-header">
+                <span class="product-title">${p.name}</span>
+                <span class="product-info">${p.info}</span>
+            </div>
+            ${renderOption(p.id, 'full', 'С баллоном', p.priceFull)}
+            ${renderOption(p.id, 'swap', 'С заменой баллона', p.priceSwap)}
+        `;
+        container.appendChild(el);
+    });
+
+    function renderOption(id, type, label, price) {
+        return `
+        <div class="price-option" id="opt-${id}-${type}" onclick="addToCart(${id}, '${type}', ${price})">
+            <div>
+                <span class="option-label" style="display:block;">${label}</span>
+                <span class="price-text">${formatPrice(price)} с</span>
+            </div>
+            <div id="ctrl-${id}-${type}" class="counter-controls hidden">
+                <button class="ctrl-btn" onclick="event.stopPropagation(); minus(${id}, '${type}')">-</button>
+                <span class="count-val" id="val-${id}-${type}">0</span>
+                <button class="ctrl-btn" onclick="event.stopPropagation(); plus(${id}, '${type}')">+</button>
+            </div>
+        </div>`;
+    }
+
+    function addToCart(id, type, price) {
+        const key = `${id}-${type}`;
+        if (!cart[key]) cart[key] = { count: 0, price: price, id: id, type: type };
+        plus(id, type);
+    }
+
+    function plus(id, type) {
+        const key = `${id}-${type}`;
+        if (cart[key]) cart[key].count++;
+        updateUI();
+    }
+
+    function minus(id, type) {
+        const key = `${id}-${type}`;
+        if (cart[key]) {
+            cart[key].count--;
+            if (cart[key].count <= 0) delete cart[key];
+        }
+        updateUI();
+    }
+
+    function updateUI() {
+        let totalSum = 0;
+        let totalCount = 0;
+
+        document.querySelectorAll('.price-option').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.counter-controls').forEach(el => el.classList.add('hidden'));
+
+        for (let key in cart) {
+            const item = cart[key];
+            totalSum += item.price * item.count;
+            totalCount += item.count;
+            
+            const optDiv = document.getElementById(`opt-${item.id}-${item.type}`);
+            if (optDiv) optDiv.classList.add('selected');
+
+            const ctrl = document.getElementById(`ctrl-${key}`);
+            const val = document.getElementById(`val-${key}`);
+            if (ctrl) {
+                ctrl.classList.remove('hidden');
+                val.innerText = item.count;
+            }
+        }
+
+        const btn = document.getElementById('main-button');
+        if (totalCount > 0) {
+            btn.classList.remove('hidden');
+            btn.innerText = currentScreen === 'catalog' 
+                ? `ОФОРМИТЬ (${formatPrice(totalSum)} с)` 
+                : `ПОДТВЕРДИТЬ (${formatPrice(totalSum)} с)`;
+        } else {
+            btn.classList.add('hidden');
+        }
+    }
+
+    function handleMainButton() {
+        if (currentScreen === 'catalog') showOrderForm();
+        else sendDataToBot();
+    }
+
+    function showOrderForm() {
+        document.getElementById('catalog-screen').style.display = 'none';
+        document.getElementById('order-screen').style.display = 'block';
+        currentScreen = 'order';
+        window.scrollTo(0,0);
+        updateUI();
+    }
+
+    function showCatalog() {
+        document.getElementById('catalog-screen').style.display = 'block';
+        document.getElementById('order-screen').style.display = 'none';
+        currentScreen = 'catalog';
+        updateUI();
+    }
+
+    function sendDataToBot() {
+        const address = document.getElementById('address').value;
+        const phone = document.getElementById('phone').value;
+        const kv = document.getElementById('kv').value;
+        
+        if (!address || !phone) {
+            tg.showAlert("⚠️ Введите адрес и телефон!");
+            return;
+        }
+
+        let items = [];
+        let total = 0;
+        for (let key in cart) {
+            const i = cart[key];
+            const p = products.find(x => x.id == i.id);
+            const tName = i.type === 'full' ? 'С баллоном' : 'С заменой баллона';
+            items.push({ name: `${p.name} (${tName})`, count: i.count });
+            total += i.price * i.count;
+        }
+
+        const data = {
+            city: document.getElementById('city').value,
+            address: address,
+            kv: kv,
+            phone: phone,
+            urgency: document.querySelector('input[name="urgency"]:checked').value,
+            payment: document.querySelector('input[name="payment"]:checked').value,
+            items: items,
+            total: total
+        };
+
+        tg.sendData(JSON.stringify(data));
+    }
+</script>
+</body>
+</html>
